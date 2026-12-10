@@ -1,0 +1,62 @@
+package com.tebakkata.nusantara
+
+data class WordPuzzle(
+    val word: String,
+    val category: String,
+    val clue: String
+)
+
+object WordBank {
+    val puzzles = listOf(
+        WordPuzzle("KOMODO", "HEWAN", "Kadal raksasa asli Indonesia yang berasal dari Nusa Tenggara Timur"),
+        WordPuzzle("RENDANG", "KULINER", "Masakan daging berbumbu santan khas Minangkabau yang mendunia"),
+        WordPuzzle("MATAHARI", "ALAM", "Bintang yang menjadi pusat tata surya dan sumber cahaya bumi"),
+        WordPuzzle("ANGKLUNG", "BUDAYA", "Alat musik tradisional dari bambu asal Jawa Barat yang digoyangkan"),
+        WordPuzzle("PELANGI", "ALAM", "Lengkungan spektrum warna di langit yang muncul setelah hujan"),
+        WordPuzzle("CENDRAWASIH", "HEWAN", "Burung surga berbulu indah yang berasal dari tanah Papua"),
+        WordPuzzle("BOROBUDUR", "WISATA", "Candi Buddha terbesar di dunia yang terletak di Magelang"),
+        WordPuzzle("DURIAN", "BUAH", "Buah berkulit berduri tajam dengan aroma khas yang dijuluki raja buah"),
+        WordPuzzle("GARUDA", "NASIONAL", "Burung mitologi yang menjadi lambang negara Indonesia"),
+        WordPuzzle("NELAYAN", "PROFESI", "Pekerjaan seseorang yang menangkap ikan di laut"),
+        WordPuzzle("SEPEDA", "TRANSPORTASI", "Kendaraan beroda dua yang digerakkan dengan cara dikayuh"),
+        WordPuzzle("KAMUS", "PENDIDIKAN", "Buku rujukan yang memuat daftar kata beserta arti dan maknanya"),
+        WordPuzzle("ORANGUTAN", "HEWAN", "Kera besar berbulu cokelat kemerahan yang hidup di hutan Kalimantan dan Sumatra"),
+        WordPuzzle("BATIK", "BUDAYA", "Kain bergambar khas Indonesia yang dibuat dengan malam dan canting"),
+        WordPuzzle("GUNUNG", "GEOGRAFI", "Bentuk permukaan bumi yang menjulang jauh lebih tinggi dari daerah sekitarnya"),
+        WordPuzzle("PERPUSTAKAAN", "TEMPAT", "Tempat menyimpan dan membaca berbagai koleksi buku"),
+        WordPuzzle("BINTANG", "ALAM", "Benda langit yang memancarkan cahayanya sendiri di malam hari"),
+        WordPuzzle("MANGGIS", "BUAH", "Buah berkulit ungu tua dengan daging putih manis yang dijuluki ratu buah"),
+        WordPuzzle("DOKTER", "PROFESI", "Tenaga medis yang bertugas memeriksa dan mengobati orang sakit"),
+        WordPuzzle("DELMAN", "TRANSPORTASI", "Kendaraan tradisional beroda dua atau empat yang ditarik kuda"),
+        WordPuzzle("KELELAWAR", "HEWAN", "Satu-satunya mamalia yang dapat terbang dan aktif di malam hari"),
+        WordPuzzle("PEMPEK", "KULINER", "Makanan khas Palembang berbahan ikan dan sagu dengan kuah cuko"),
+        WordPuzzle("SAMUDRA", "GEOGRAFI", "Lautan yang sangat luas dan dalam yang memisahkan benua"),
+        WordPuzzle("KOMPAS", "ALAT", "Alat penunjuk arah mata angin menggunakan jarum magnet"),
+        WordPuzzle("JERAPAH", "HEWAN", "Hewan darat tertinggi di dunia dengan leher yang sangat panjang"),
+        WordPuzzle("GUDEG", "KULINER", "Makanan khas Yogyakarta yang terbuat dari nangka muda dimasak dengan santan"),
+        WordPuzzle("TELESKOP", "ALAT", "Alat optik untuk mengamati benda-benda langit yang sangat jauh"),
+        WordPuzzle("KANGURU", "HEWAN", "Hewan berkantung dari Australia yang bergerak dengan melompat"),
+        WordPuzzle("KHATULISTIWA", "GEOGRAFI", "Garis khayal yang membelah bumi menjadi bagian utara dan selatan"),
+        WordPuzzle("WAYANG", "BUDAYA", "Seni pertunjukan boneka bayangan tradisional Jawa dan Bali"),
+        WordPuzzle("RAMBUTAN", "BUAH", "Buah tropis berkulit merah yang dipenuhi serabut menyerupai rambut"),
+        WordPuzzle("ASTRONOT", "PROFESI", "Sebutan bagi penjelajah yang bertugas pergi ke luar angkasa"),
+        WordPuzzle("TERUMBU", "ALAM", "Ekosistem bawah laut tempat tinggal ribuan jenis ikan kecil"),
+        WordPuzzle("GAMELAN", "BUDAYA", "Ensembel musik tradisional Jawa, Sunda, dan Bali yang didominasi alat pukul"),
+        WordPuzzle("PANDA", "HEWAN", "Beruang hitam putih pemakan bambu yang berasal dari Tiongkok"),
+        WordPuzzle("KERIS", "BUDAYA", "Senjata tradisional berkelok khas Nusantara yang penuh nilai seni"),
+        WordPuzzle("GERHANA", "ALAM", "Peristiwa tertutupnya cahaya matahari atau bulan oleh benda langit lain"),
+        WordPuzzle("ARSITEK", "PROFESI", "Ahli yang merancang desain bangunan dan tata ruang"),
+        WordPuzzle("SEMANGKA", "BUAH", "Buah besar berkulit hijau dengan daging merah berair dan menyegarkan"),
+        WordPuzzle("PINISI", "TRANSPORTASI", "Kapal layar tradisional legendaris buatan suku Bugis dan Makassar"),
+        WordPuzzle("BUNGLON", "HEWAN", "Reptil yang mampu mengubah warna kulitnya sesuai lingkungan sekitar"),
+        WordPuzzle("RAWON", "KULINER", "Sup daging berkuah hitam khas Jawa Timur yang menggunakan kluwek"),
+        WordPuzzle("MERCUSUAR", "BANGUNAN", "Menara tinggi di tepi pantai dengan lampu sorot pemandu kapal"),
+        WordPuzzle("KUPUKUPU", "HEWAN", "Serangga bersayap indah yang berasal dari metamorfosis ulat"),
+        WordPuzzle("DERMAGA", "TEMPAT", "Tempat kapal bersandar untuk menaikkan dan menurunkan penumpang"),
+        WordPuzzle("ALPUKAT", "BUAH", "Buah hijau lembut kaya lemak sehat yang sering dibuat jus"),
+        WordPuzzle("KOKI", "PROFESI", "Juru masak profesional yang menyiapkan hidangan di restoran"),
+        WordPuzzle("KALIMANTAN", "GEOGRAFI", "Pulau terbesar ketiga di dunia yang dikenal dengan hutan hujannya"),
+        WordPuzzle("LUMBALUMBA", "HEWAN", "Mamalia laut cerdas yang ramah dan berkomunikasi dengan gelombang suara"),
+        WordPuzzle("NUSANTARA", "NASIONAL", "Sebutan untuk seluruh wilayah kepulauan Indonesia")
+    )
+}

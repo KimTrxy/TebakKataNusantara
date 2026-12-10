@@ -1,0 +1,2 @@
+-keepattributes *Annotation*
+-keep class com.google.android.gms.ads.** { *; }
