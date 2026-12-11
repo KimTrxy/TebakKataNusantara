@@ -4,10 +4,9 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E1F0FA"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <!-- Container Switcher: Menu Home & Layar Permainan -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -21,15 +20,11 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <!-- Header Home (Otomatis menyesuaikan tinggi Status Bar & Kamera) -->
             <RelativeLayout
-                android:id="@+id/homeHeader"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#1565C0"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="14dp">
+                android:layout_height="64dp"
+                android:background="@drawable/bg_header_bar"
+                android:paddingHorizontal="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -44,7 +39,7 @@
 
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:background="@drawable/bg_coin_pill"
@@ -81,7 +76,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Kartu Banner Judul & Tombol Lanjut Main -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -101,7 +95,7 @@
                             android:shadowRadius="3"
                             android:text="TEBAK KATA\nNUSANTARA"
                             android:textColor="#FFD54F"
-                            android:textSize="26sp"
+                            android:textSize="25sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -112,7 +106,6 @@
                             android:textColor="#E3F2FD"
                             android:textSize="13sp" />
 
-                        <!-- Progress Bar Level -->
                         <TextView
                             android:id="@+id/tvHomeProgress"
                             android:layout_width="wrap_content"
@@ -133,27 +126,35 @@
                             android:progress="0"
                             android:progressTint="#FFD54F" />
 
-                        <com.google.android.material.button.MaterialButton
+                        <LinearLayout
                             android:id="@+id/btnPlayContinue"
                             android:layout_width="match_parent"
-                            android:layout_height="52dp"
+                            android:layout_height="50dp"
                             android:layout_marginTop="16dp"
-                            android:backgroundTint="#FF8F00"
-                            android:fontFamily="sans-serif-black"
-                            android:text="LANJUTKAN LEVEL 1"
-                            android:textColor="#FFFFFF"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="14dp"
-                            app:icon="@drawable/ic_play"
-                            app:iconGravity="textStart"
-                            app:iconSize="22dp"
-                            app:iconTint="#FFFFFF"
-                            app:strokeColor="#FFE082"
-                            app:strokeWidth="1.5dp" />
+                            android:background="@drawable/bg_btn_orange_3d"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:src="@drawable/ic_play" />
+
+                            <TextView
+                                android:id="@+id/tvBtnPlayContinue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="sans-serif-black"
+                                android:text="LANJUTKAN LEVEL 1"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Judul Peta Level -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -181,7 +182,6 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Grid Level 4 Kolom -->
                     <GridLayout
                         android:id="@+id/levelGrid"
                         android:layout_width="match_parent"
@@ -192,7 +192,7 @@
             </ScrollView>
         </LinearLayout>
 
-        <!-- ================= 2. LAYAR PERMAINAN UTAMA ================= -->
+        <!-- ================= 2. LAYAR PERMAINAN UTAMA (PERSIS HP01) ================= -->
         <LinearLayout
             android:id="@+id/layoutGame"
             android:layout_width="match_parent"
@@ -200,33 +200,35 @@
             android:orientation="vertical"
             android:visibility="visible">
 
-            <!-- Header Atas Biru & Emas (Safe Area di bawah Status Bar & Kamera) -->
+            <!-- Header Atas Biru & Emas -->
             <RelativeLayout
-                android:id="@+id/gameHeader"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#1565C0"
-                android:paddingHorizontal="14dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp">
+                android:layout_height="68dp"
+                android:background="@drawable/bg_header_bar"
+                android:paddingHorizontal="14dp">
 
-                <com.google.android.material.button.MaterialButton
+                <!-- Tombol Home Bulat 3D (Ikon Rumah Tepat di Tengah) -->
+                <FrameLayout
                     android:id="@+id/btnHome"
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:backgroundTint="#1E88E5"
-                    app:icon="@drawable/ic_home"
-                    app:iconSize="22dp"
-                    app:iconTint="#FFFFFF"
-                    app:strokeColor="#90CAF9"
-                    app:strokeWidth="1.5dp" />
+                    android:background="@drawable/bg_btn_home"
+                    android:clickable="true"
+                    android:focusable="true">
 
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_home" />
+                </FrameLayout>
+
+                <!-- Plakat Level Tengah -->
                 <FrameLayout
-                    android:layout_width="136dp"
-                    android:layout_height="42dp"
+                    android:layout_width="148dp"
+                    android:layout_height="44dp"
                     android:layout_centerInParent="true"
                     android:background="@drawable/bg_level_badge">
 
@@ -236,19 +238,20 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-black"
-                        android:shadowColor="#804E2A00"
+                        android:shadowColor="#A64E2A00"
                         android:shadowDx="1"
                         android:shadowDy="2"
                         android:shadowRadius="2"
                         android:text="LEVEL 1"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
                 </FrameLayout>
 
+                <!-- Kapsul Koin Kanan -->
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:background="@drawable/bg_coin_pill"
@@ -257,8 +260,8 @@
                     android:paddingHorizontal="10dp">
 
                     <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:src="@drawable/ic_coin" />
 
                     <TextView
@@ -274,62 +277,68 @@
                 </LinearLayout>
             </RelativeLayout>
 
-            <!-- Area Konten Game -->
+            <!-- Konten Tengah Seimbang dari Atas ke Bawah -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:gravity="center_horizontal"
+                android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="8dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp">
 
-                <!-- Kartu Pertanyaan dengan Badge Kategori Melayang -->
+                <!-- Kartu Pertanyaan Bingkai Ganda Emas -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
-                    <com.google.android.material.card.MaterialCardView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        app:cardBackgroundColor="#FFF9EE"
-                        app:cardCornerRadius="18dp"
-                        app:cardElevation="4dp"
-                        app:strokeColor="#E0B165"
-                        app:strokeWidth="2.5dp">
+                        android:background="@drawable/bg_card_question"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingTop="26dp"
+                        android:paddingBottom="22dp">
 
-                        <LinearLayout
+                        <!-- Ornamen Garis Emas Atas -->
+                        <View
+                            android:layout_width="90dp"
+                            android:layout_height="2dp"
+                            android:layout_marginBottom="12dp"
+                            android:background="#E0B873" />
+
+                        <TextView
+                            android:id="@+id/tvClue"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="18dp"
-                            android:paddingTop="28dp"
-                            android:paddingBottom="20dp">
+                            android:gravity="center"
+                            android:lineSpacingExtra="4dp"
+                            android:minHeight="68dp"
+                            android:text="Kadal raksasa asli Indonesia yang berasal dari Nusa Tenggara Timur"
+                            android:textColor="#4E342E"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/tvClue"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:lineSpacingExtra="4dp"
-                                android:text="Kadal raksasa asli Indonesia yang berasal dari Nusa Tenggara Timur"
-                                android:textColor="#4E342E"
-                                android:textSize="17sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                        <!-- Ornamen Garis Emas Bawah -->
+                        <View
+                            android:layout_width="90dp"
+                            android:layout_height="2dp"
+                            android:layout_marginTop="12dp"
+                            android:background="#E0B873" />
+                    </LinearLayout>
 
+                    <!-- Badge Kategori Melayang -->
                     <TextView
                         android:id="@+id/tvCategory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="top|center_horizontal"
                         android:background="@drawable/bg_category_badge"
-                        android:elevation="6dp"
-                        android:paddingHorizontal="18dp"
+                        android:elevation="4dp"
+                        android:paddingHorizontal="20dp"
                         android:paddingVertical="7dp"
                         android:text="KATEGORI: HEWAN"
                         android:textColor="#FFFFFF"
@@ -337,7 +346,7 @@
                         android:textStyle="bold" />
                 </FrameLayout>
 
-                <!-- Pesan Status -->
+                <!-- Pesan Feedback -->
                 <TextView
                     android:id="@+id/tvFeedback"
                     android:layout_width="wrap_content"
@@ -351,12 +360,12 @@
                 <LinearLayout
                     android:id="@+id/answerContainer"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
+                    android:layout_height="52dp"
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:orientation="horizontal" />
 
-                <!-- Tombol Bantuan & Rewarded Ad (Ikon Vektor Bersih) -->
+                <!-- Tombol Hijau & Oranye 3D (Teks 2 Baris seperti hp01) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -364,100 +373,134 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
+                    <LinearLayout
                         android:id="@+id/btnHint"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="52dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:backgroundTint="#388E3C"
-                        android:text="Buka Huruf (-25)"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_bulb"
-                        app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="18dp"
-                        app:iconTint="#FFFFFF" />
+                        android:background="@drawable/bg_btn_green_3d"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
 
-                    <com.google.android.material.button.MaterialButton
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_bulb" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:gravity="center"
+                            android:lineSpacingExtra="1dp"
+                            android:text="Buka Huruf\n(-25)"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/btnWatchAd"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="52dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:backgroundTint="#F57C00"
-                        android:text="+50 Koin (Video)"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_play"
-                        app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="20dp"
-                        app:iconTint="#FFFFFF" />
+                        android:background="@drawable/bg_btn_orange_3d"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_play_orange" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:gravity="center"
+                            android:lineSpacingExtra="1dp"
+                            android:text="+50 Koin\n(Video)"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Tombol Hapus & Acak (Ikon Vektor Bersih) -->
+                <!-- Tombol Hapus & Acak Huruf Ringkas di Tengah (seperti hp01) -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
+                    <LinearLayout
                         android:id="@+id/btnClear"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#FFF8EB"
-                        android:text="Hapus"
-                        android:textColor="#5D4037"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_trash"
-                        app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="16dp"
-                        app:iconTint="#5D4037"
-                        app:strokeColor="#D7B889"
-                        app:strokeWidth="1.5dp" />
+                        android:layout_width="126dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_btn_cream_3d"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_trash" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="Hapus"
+                            android:textColor="#5D4037"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/btnShuffle"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#FFF8EB"
-                        android:text="Acak Huruf"
-                        android:textColor="#5D4037"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_shuffle"
-                        app:iconGravity="textStart"
-                        app:iconPadding="6dp"
-                        app:iconSize="16dp"
-                        app:iconTint="#5D4037"
-                        app:strokeColor="#D7B889"
-                        app:strokeWidth="1.5dp" />
+                        android:layout_width="136dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_btn_cream_3d"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_shuffle" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="Acak Huruf"
+                            android:textColor="#5D4037"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Pilihan Huruf 3D Besar (6x2) -->
+                <!-- Ubin Huruf 3D -->
                 <LinearLayout
                     android:id="@+id/poolRow1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="16dp"
                     android:gravity="center"
                     android:orientation="horizontal" />
 
@@ -472,16 +515,16 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Banner AdMob Bawah (Safe Area di atas Navigation Bar) -->
+    <!-- Garis Biru & Banner AdMob Bawah -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#B0BEC5" />
+        android:layout_height="6dp"
+        android:background="#1565C0" />
 
     <FrameLayout
         android:id="@+id/adViewContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        android:minHeight="50dp" />
+        android:background="#F5F7FA"
+        android:minHeight="54dp" />
 </LinearLayout>
