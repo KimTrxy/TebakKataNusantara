@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.tebakkata.nusantara"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tebakkata.nusantara"
