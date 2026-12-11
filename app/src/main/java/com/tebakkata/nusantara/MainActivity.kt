@@ -1,5 +1,7 @@
 package com.tebakkata.nusantara
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -11,6 +13,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
@@ -20,7 +23,6 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -43,6 +45,7 @@ import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var rootLayout: LinearLayout
     private lateinit var layoutHome: LinearLayout
     private lateinit var layoutGame: LinearLayout
@@ -68,6 +71,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var poolRow2: LinearLayout
     private lateinit var bottomAdWrapper: LinearLayout
     private lateinit var adViewContainer: FrameLayout
+
+    private lateinit var victoryOverlay: FrameLayout
+    private lateinit var victoryCardWrapper: FrameLayout
+    private lateinit var victoryWordContainer: LinearLayout
+    private lateinit var tvVictoryReward: TextView
+    private lateinit var btnVictoryNext: LinearLayout
+    private lateinit var btnVictoryHome: LinearLayout
 
     private var currentLevelIndex = 0
     private var maxUnlockedLevel = 0
@@ -126,6 +136,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        rootContainer = findViewById(R.id.rootContainer)
         rootLayout = findViewById(R.id.rootLayout)
         layoutHome = findViewById(R.id.layoutHome)
         layoutGame = findViewById(R.id.layoutGame)
@@ -151,18 +162,28 @@ class MainActivity : AppCompatActivity() {
         poolRow2 = findViewById(R.id.poolRow2)
         bottomAdWrapper = findViewById(R.id.bottomAdWrapper)
         adViewContainer = findViewById(R.id.adViewContainer)
+
+        victoryOverlay = findViewById(R.id.victoryOverlay)
+        victoryCardWrapper = findViewById(R.id.victoryCardWrapper)
+        victoryWordContainer = findViewById(R.id.victoryWordContainer)
+        tvVictoryReward = findViewById(R.id.tvVictoryReward)
+        btnVictoryNext = findViewById(R.id.btnVictoryNext)
+        btnVictoryHome = findViewById(R.id.btnVictoryHome)
     }
 
     private fun applyCustomDrawablesAndInsets() {
         rootLayout.background = BatikBackgroundDrawable()
         levelPlaqueContainer.background = LevelPlaqueDrawable()
 
-        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, windowInsets ->
+            val ignoring = windowInsets.getInsetsIgnoringVisibility(
+                WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.statusBars()
+            )
             val cutoutTop = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
             val navBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
 
-            // Jarak aman agar header berada tepat di bawah kamera depan (punch-hole)
-            val topPadding = if (cutoutTop > 0) cutoutTop + dpToPx(6) else dpToPx(12)
+            val safeTop = maxOf(ignoring.top, cutoutTop)
+            val topPadding = if (safeTop > 0) safeTop + dpToPx(6) else dpToPx(14)
             val bottomHeaderPad = dpToPx(12)
             val sidePad = dpToPx(14)
 
@@ -186,11 +207,28 @@ class MainActivity : AppCompatActivity() {
         findViewById<LinearLayout>(R.id.btnShuffle).setOnClickListener { shufflePoolLetters() }
         findViewById<LinearLayout>(R.id.btnHint).setOnClickListener { useHint() }
         findViewById<LinearLayout>(R.id.btnWatchAd).setOnClickListener { showRewardedAd() }
+
+        btnVictoryNext.setOnClickListener {
+            victoryOverlay.visibility = View.GONE
+            if (currentLevelIndex % 5 == 0) {
+                showInterstitialThenNextLevel()
+            } else {
+                loadLevel(currentLevelIndex)
+            }
+        }
+
+        btnVictoryHome.setOnClickListener {
+            victoryOverlay.visibility = View.GONE
+            showHomeScreen()
+        }
     }
 
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (victoryOverlay.visibility == View.VISIBLE) {
+                    return
+                }
                 if (layoutGame.visibility == View.VISIBLE) {
                     showHomeScreen()
                 } else {
@@ -516,6 +554,8 @@ class MainActivity : AppCompatActivity() {
         if (guessedWord.equals(currentPuzzle.word, ignoreCase = true)) {
             val isFirstCompletion = currentLevelIndex >= maxUnlockedLevel
             val rewardCoins = if (isFirstCompletion) 20 else 5
+            val solvedWord = currentPuzzle.word.uppercase()
+
             coins += rewardCoins
             currentLevelIndex++
             if (currentLevelIndex > maxUnlockedLevel) {
@@ -524,19 +564,50 @@ class MainActivity : AppCompatActivity() {
             saveProgress()
             updateHeaderUI()
 
-            AlertDialog.Builder(this)
-                .setTitle("Jawaban Benar!")
-                .setMessage("Kata yang tepat: ${currentPuzzle.word}\n\nKamu mendapatkan +$rewardCoins Koin!")
-                .setCancelable(false)
-                .setPositiveButton("Level Berikutnya") { _, _ ->
-                    if (currentLevelIndex % 5 == 0) showInterstitialThenNextLevel() else loadLevel(currentLevelIndex)
-                }
-                .setNeutralButton("Menu Home") { _, _ ->
-                    showHomeScreen()
-                }
-                .show()
+            showVictoryPopup(solvedWord, rewardCoins)
         } else {
             tvFeedback.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showVictoryPopup(solvedWord: String, rewardCoins: Int) {
+        victoryWordContainer.removeAllViews()
+        val availableWidth = resources.displayMetrics.widthPixels - dpToPx(88)
+        val marginPx = dpToPx(2)
+        val tileSize = ((availableWidth - (solvedWord.length * marginPx * 2)) / solvedWord.length)
+            .coerceAtMost(dpToPx(42))
+            .coerceAtLeast(dpToPx(22))
+
+        for (ch in solvedWord) {
+            val tile = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(tileSize, tileSize).apply {
+                    setMargins(marginPx, 0, marginPx, 0)
+                }
+                gravity = Gravity.CENTER
+                text = ch.toString()
+                textSize = if (solvedWord.length >= 10) 13f else 18f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#4E2A00"))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_answer)
+            }
+            victoryWordContainer.addView(tile)
+        }
+
+        tvVictoryReward.text = "+$rewardCoins KOIN"
+        victoryOverlay.visibility = View.VISIBLE
+
+        victoryCardWrapper.scaleX = 0.75f
+        victoryCardWrapper.scaleY = 0.75f
+        victoryCardWrapper.alpha = 0f
+
+        val animX = ObjectAnimator.ofFloat(victoryCardWrapper, View.SCALE_X, 0.75f, 1.0f)
+        val animY = ObjectAnimator.ofFloat(victoryCardWrapper, View.SCALE_Y, 0.75f, 1.0f)
+        val animA = ObjectAnimator.ofFloat(victoryCardWrapper, View.ALPHA, 0f, 1.0f)
+        AnimatorSet().apply {
+            playTogether(animX, animY, animA)
+            duration = 240
+            interpolator = OvershootInterpolator(1.15f)
+            start()
         }
     }
 
@@ -565,7 +636,6 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onAdFailedToLoad(error: LoadAdError) {
-                // Coba muat ulang otomatis setiap 25 detik jika AdMob belum terisi
                 adRetryHandler.removeCallbacksAndMessages(null)
                 adRetryHandler.postDelayed({
                     if (!isFinishing && !isDestroyed) loadBannerAd()

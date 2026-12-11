@@ -37,7 +37,6 @@ class BatikBackgroundDrawable : Drawable() {
         )
         canvas.drawRect(0f, 0f, w, h, bgPaint)
 
-        // Motif Batik Kawung halus di bagian atas
         val step = w / 6f
         val maxY = h * 0.42f
         var y = step * 0.5f
@@ -53,17 +52,14 @@ class BatikBackgroundDrawable : Drawable() {
             y += step
         }
 
-        // Motif Batik Parang diagonal di sudut kiri bawah & kanan bawah
         for (i in 0..5) {
             val offset = i * (w * 0.085f)
-            // Kiri bawah
             val pathLeft = Path().apply {
                 moveTo(0f, h * 0.72f + offset)
                 quadTo(w * 0.14f, h * 0.75f + offset, w * 0.24f + offset * 0.5f, h)
             }
             canvas.drawPath(pathLeft, parangPaint)
 
-            // Kanan bawah
             val pathRight = Path().apply {
                 moveTo(w, h * 0.72f + offset)
                 quadTo(w * 0.86f, h * 0.75f + offset, w * 0.76f - offset * 0.5f, h)
@@ -128,10 +124,8 @@ class LevelPlaqueDrawable : Drawable() {
         val h = bounds.height().toFloat()
         if (w <= 0f || h <= 0f) return
 
-        // Bayangan 3D bawah
         canvas.drawPath(buildCrestPath(w, h - 6f, 2f, 6f), shadowPaint)
 
-        // Badan plakat emas
         val mainPath = buildCrestPath(w, h - 6f, 2f, 0f)
         fillPaint.shader = LinearGradient(
             0f, 0f, 0f, h,
@@ -142,7 +136,6 @@ class LevelPlaqueDrawable : Drawable() {
         canvas.drawPath(mainPath, fillPaint)
         canvas.drawPath(mainPath, outerStrokePaint)
 
-        // Garis kilau bagian dalam
         val innerPath = buildCrestPath(w, h - 6f, 6f, 0f)
         canvas.drawPath(innerPath, innerHighlightPaint)
     }
