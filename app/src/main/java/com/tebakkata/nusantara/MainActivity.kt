@@ -4,22 +4,31 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -34,8 +43,14 @@ import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootLayout: LinearLayout
     private lateinit var layoutHome: LinearLayout
     private lateinit var layoutGame: LinearLayout
+    private lateinit var homeHeader: RelativeLayout
+    private lateinit var gameHeader: RelativeLayout
+    private lateinit var levelPlaqueContainer: FrameLayout
+    private lateinit var headerMiniProgress: ProgressBar
+
     private lateinit var tvHomeCoins: TextView
     private lateinit var tvHomeProgress: TextView
     private lateinit var progressLevels: ProgressBar
@@ -51,6 +66,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var answerContainer: LinearLayout
     private lateinit var poolRow1: LinearLayout
     private lateinit var poolRow2: LinearLayout
+    private lateinit var bottomAdWrapper: LinearLayout
     private lateinit var adViewContainer: FrameLayout
 
     private var currentLevelIndex = 0
@@ -67,21 +83,19 @@ class MainActivity : AppCompatActivity() {
     private var bannerAdView: AdView? = null
     private var rewardedAd: RewardedAd? = null
     private var interstitialAd: InterstitialAd? = null
+    private val adRetryHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Gunakan tata letak aman bawaan sistem agar tidak tertutup kamera depan/status bar
-        WindowCompat.setDecorFitsSystemWindows(window, true)
-        window.statusBarColor = Color.parseColor("#1565C0")
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
-
+        enableImmersiveFullscreen()
         setContentView(R.layout.activity_main)
 
         bindViews()
+        applyCustomDrawablesAndInsets()
         loadProgress()
 
         MobileAds.initialize(this) {
-            loadBannerAd()
+            adViewContainer.post { loadBannerAd() }
             loadRewardedAd()
             loadInterstitialAd()
         }
@@ -91,9 +105,35 @@ class MainActivity : AppCompatActivity() {
         loadLevel(currentLevelIndex)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            enableImmersiveFullscreen()
+        }
+    }
+
+    private fun enableImmersiveFullscreen() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        window.statusBarColor = Color.TRANSPARENT
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.statusBars())
+    }
+
     private fun bindViews() {
+        rootLayout = findViewById(R.id.rootLayout)
         layoutHome = findViewById(R.id.layoutHome)
         layoutGame = findViewById(R.id.layoutGame)
+        homeHeader = findViewById(R.id.homeHeader)
+        gameHeader = findViewById(R.id.gameHeader)
+        levelPlaqueContainer = findViewById(R.id.levelPlaqueContainer)
+        headerMiniProgress = findViewById(R.id.headerMiniProgress)
+
         tvHomeCoins = findViewById(R.id.tvHomeCoins)
         tvHomeProgress = findViewById(R.id.tvHomeProgress)
         progressLevels = findViewById(R.id.progressLevels)
@@ -109,7 +149,29 @@ class MainActivity : AppCompatActivity() {
         answerContainer = findViewById(R.id.answerContainer)
         poolRow1 = findViewById(R.id.poolRow1)
         poolRow2 = findViewById(R.id.poolRow2)
+        bottomAdWrapper = findViewById(R.id.bottomAdWrapper)
         adViewContainer = findViewById(R.id.adViewContainer)
+    }
+
+    private fun applyCustomDrawablesAndInsets() {
+        rootLayout.background = BatikBackgroundDrawable()
+        levelPlaqueContainer.background = LevelPlaqueDrawable()
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, windowInsets ->
+            val cutoutTop = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+            val navBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+
+            // Jarak aman agar header berada tepat di bawah kamera depan (punch-hole)
+            val topPadding = if (cutoutTop > 0) cutoutTop + dpToPx(6) else dpToPx(12)
+            val bottomHeaderPad = dpToPx(12)
+            val sidePad = dpToPx(14)
+
+            homeHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
+            gameHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
+            bottomAdWrapper.setPadding(dpToPx(12), dpToPx(6), dpToPx(12), navBottom + dpToPx(6))
+
+            windowInsets
+        }
     }
 
     private fun setupButtons() {
@@ -257,6 +319,8 @@ class MainActivity : AppCompatActivity() {
         tvLevel.text = "LEVEL ${currentLevelIndex + 1}"
         tvCoins.text = "$coins KOIN"
         tvHomeCoins.text = "$coins KOIN"
+        headerMiniProgress.max = WordBank.puzzles.size
+        headerMiniProgress.progress = (maxUnlockedLevel + 1).coerceAtMost(WordBank.puzzles.size)
     }
 
     private fun loadLevel(index: Int) {
@@ -264,8 +328,7 @@ class MainActivity : AppCompatActivity() {
         updateHeaderUI()
         tvCategory.text = "KATEGORI: ${currentPuzzle.category}"
         tvClue.text = currentPuzzle.clue
-        tvFeedback.text = "Ketuk huruf di bawah untuk menyusun jawaban"
-        tvFeedback.setTextColor(Color.parseColor("#546E7A"))
+        tvFeedback.visibility = View.GONE
 
         lockedSlotIndices.clear()
         buildAnswerSlots(currentPuzzle.word.length)
@@ -286,9 +349,9 @@ class MainActivity : AppCompatActivity() {
         answerSlots.clear()
         slotSourcePoolIndex.clear()
 
-        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(32)
+        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(36)
         val marginPx = if (wordLength >= 9) dpToPx(2) else dpToPx(4)
-        val maxBoxSize = dpToPx(48)
+        val maxBoxSize = dpToPx(50)
         val calculatedSize = ((screenWidth - (wordLength * marginPx * 2)) / wordLength)
             .coerceAtMost(maxBoxSize)
             .coerceAtLeast(dpToPx(26))
@@ -303,7 +366,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = when {
                     wordLength >= 11 -> 15f
                     wordLength >= 9 -> 17f
-                    else -> 21f
+                    else -> 22f
                 }
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#4E2A00"))
@@ -332,7 +395,7 @@ class MainActivity : AppCompatActivity() {
         letters.shuffle()
         poolLetters.addAll(letters)
 
-        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(32)
+        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(36)
         val marginPx = dpToPx(4)
         val tileSize = ((screenWidth - (columns * marginPx * 2)) / columns)
             .coerceAtMost(dpToPx(54))
@@ -387,8 +450,7 @@ class MainActivity : AppCompatActivity() {
             poolButtons[sourceIndex].isEnabled = true
             poolButtons[sourceIndex].alpha = 1.0f
         }
-        tvFeedback.text = "Ketuk huruf di bawah untuk menyusun jawaban"
-        tvFeedback.setTextColor(Color.parseColor("#546E7A"))
+        tvFeedback.visibility = View.GONE
     }
 
     private fun clearUnlockedSlots() {
@@ -474,27 +536,49 @@ class MainActivity : AppCompatActivity() {
                 }
                 .show()
         } else {
-            tvFeedback.text = "Belum tepat, ketuk kotak jawaban untuk memperbaiki!"
-            tvFeedback.setTextColor(Color.parseColor("#D32F2F"))
+            tvFeedback.visibility = View.VISIBLE
         }
     }
 
     private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
 
     private fun loadBannerAd() {
+        val bannerId = getString(R.string.admob_banner_id).trim()
+        if (bannerId.isEmpty()) return
+
+        bannerAdView?.destroy()
         val adView = AdView(this)
-        adView.adUnitId = getString(R.string.admob_banner_id)
-        val displayMetrics = resources.displayMetrics
-        val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
-        adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidth))
-        adViewContainer.removeAllViews()
-        adViewContainer.addView(adView)
+        adView.adUnitId = bannerId
+
+        val containerWidthPx = if (adViewContainer.width > 0) {
+            adViewContainer.width
+        } else {
+            resources.displayMetrics.widthPixels - dpToPx(24)
+        }
+        val adWidthDp = (containerWidthPx / resources.displayMetrics.density).toInt().coerceAtLeast(320)
+        adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidthDp))
+
+        adView.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                adViewContainer.removeAllViews()
+                adViewContainer.addView(adView)
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                // Coba muat ulang otomatis setiap 25 detik jika AdMob belum terisi
+                adRetryHandler.removeCallbacksAndMessages(null)
+                adRetryHandler.postDelayed({
+                    if (!isFinishing && !isDestroyed) loadBannerAd()
+                }, 25_000L)
+            }
+        }
+
         bannerAdView = adView
         adView.loadAd(AdRequest.Builder().build())
     }
 
     private fun loadRewardedAd() {
-        RewardedAd.load(this, getString(R.string.admob_rewarded_id), AdRequest.Builder().build(),
+        RewardedAd.load(this, getString(R.string.admob_rewarded_id).trim(), AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { rewardedAd = null }
@@ -521,7 +605,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadInterstitialAd() {
-        InterstitialAd.load(this, getString(R.string.admob_interstitial_id), AdRequest.Builder().build(),
+        InterstitialAd.load(this, getString(R.string.admob_interstitial_id).trim(), AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { interstitialAd = null }
@@ -543,6 +627,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        adRetryHandler.removeCallbacksAndMessages(null)
         bannerAdView?.destroy()
         super.onDestroy()
     }
