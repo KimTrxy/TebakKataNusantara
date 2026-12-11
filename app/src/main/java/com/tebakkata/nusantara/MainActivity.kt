@@ -19,7 +19,6 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -49,8 +48,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rootLayout: LinearLayout
     private lateinit var layoutHome: LinearLayout
     private lateinit var layoutGame: LinearLayout
-    private lateinit var homeHeader: RelativeLayout
-    private lateinit var gameHeader: RelativeLayout
+    private lateinit var homeHeader: LinearLayout
+    private lateinit var gameHeader: LinearLayout
     private lateinit var levelPlaqueContainer: FrameLayout
     private lateinit var headerMiniProgress: ProgressBar
 
@@ -181,13 +180,11 @@ class MainActivity : AppCompatActivity() {
         levelPlaqueContainer.background = LevelPlaqueDrawable()
 
         val baseStatusHeight = getSystemStatusBarHeight()
-        val sidePad = dpToPx(14)
         val bottomHeaderPad = dpToPx(12)
-        val initialTopPad = baseStatusHeight + dpToPx(8)
+        val initialTopPad = maxOf(baseStatusHeight + dpToPx(12), dpToPx(44))
 
-        // Terapkan jarak aman langsung sejak awal sebelum layar digambar
-        homeHeader.setPadding(sidePad, initialTopPad, sidePad, bottomHeaderPad)
-        gameHeader.setPadding(sidePad, initialTopPad, sidePad, bottomHeaderPad)
+        homeHeader.setPadding(dpToPx(14), initialTopPad, dpToPx(14), bottomHeaderPad)
+        gameHeader.setPadding(dpToPx(12), initialTopPad, dpToPx(12), bottomHeaderPad)
 
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, windowInsets ->
             val ignoring = windowInsets.getInsetsIgnoringVisibility(
@@ -197,10 +194,10 @@ class MainActivity : AppCompatActivity() {
             val navBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
 
             val safeTop = maxOf(baseStatusHeight, ignoring.top, cutoutTop)
-            val topPadding = safeTop + dpToPx(8)
+            val topPadding = maxOf(safeTop + dpToPx(12), dpToPx(44))
 
-            homeHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
-            gameHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
+            homeHeader.setPadding(dpToPx(14), topPadding, dpToPx(14), bottomHeaderPad)
+            gameHeader.setPadding(dpToPx(12), topPadding, dpToPx(12), bottomHeaderPad)
             bottomAdWrapper.setPadding(dpToPx(12), dpToPx(6), dpToPx(12), navBottom + dpToPx(6))
 
             windowInsets
