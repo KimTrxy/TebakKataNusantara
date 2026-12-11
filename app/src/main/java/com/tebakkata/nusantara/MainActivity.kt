@@ -171,9 +171,23 @@ class MainActivity : AppCompatActivity() {
         btnVictoryHome = findViewById(R.id.btnVictoryHome)
     }
 
+    private fun getSystemStatusBarHeight(): Int {
+        val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (resId > 0) resources.getDimensionPixelSize(resId) else dpToPx(32)
+    }
+
     private fun applyCustomDrawablesAndInsets() {
         rootLayout.background = BatikBackgroundDrawable()
         levelPlaqueContainer.background = LevelPlaqueDrawable()
+
+        val baseStatusHeight = getSystemStatusBarHeight()
+        val sidePad = dpToPx(14)
+        val bottomHeaderPad = dpToPx(12)
+        val initialTopPad = baseStatusHeight + dpToPx(8)
+
+        // Terapkan jarak aman langsung sejak awal sebelum layar digambar
+        homeHeader.setPadding(sidePad, initialTopPad, sidePad, bottomHeaderPad)
+        gameHeader.setPadding(sidePad, initialTopPad, sidePad, bottomHeaderPad)
 
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, windowInsets ->
             val ignoring = windowInsets.getInsetsIgnoringVisibility(
@@ -182,10 +196,8 @@ class MainActivity : AppCompatActivity() {
             val cutoutTop = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
             val navBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
 
-            val safeTop = maxOf(ignoring.top, cutoutTop)
-            val topPadding = if (safeTop > 0) safeTop + dpToPx(6) else dpToPx(14)
-            val bottomHeaderPad = dpToPx(12)
-            val sidePad = dpToPx(14)
+            val safeTop = maxOf(baseStatusHeight, ignoring.top, cutoutTop)
+            val topPadding = safeTop + dpToPx(8)
 
             homeHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
             gameHeader.setPadding(sidePad, topPadding, sidePad, bottomHeaderPad)
