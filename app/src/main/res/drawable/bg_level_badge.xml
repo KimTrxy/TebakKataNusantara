@@ -3,7 +3,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="16dp" />
-            <solid android:color="#A66310" />
+            <solid android:color="#9E5808" />
         </shape>
     </item>
     <item android:bottom="4dp" android:left="1dp" android:right="1dp" android:top="1dp">
@@ -12,8 +12,8 @@
             <gradient
                 android:angle="270"
                 android:endColor="#D98A1E"
-                android:startColor="#F7C248" />
-            <stroke android:width="2dp" android:color="#FFF3C4" />
+                android:startColor="#F9C846" />
+            <stroke android:width="2dp" android:color="#FFF5C0" />
         </shape>
     </item>
 </layer-list>

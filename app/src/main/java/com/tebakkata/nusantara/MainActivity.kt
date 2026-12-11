@@ -3,15 +3,25 @@ package com.tebakkata.nusantara
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
+import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -28,6 +38,16 @@ import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var layoutHome: LinearLayout
+    private lateinit var layoutGame: LinearLayout
+    private lateinit var homeHeader: RelativeLayout
+    private lateinit var gameHeader: RelativeLayout
+    private lateinit var tvHomeCoins: TextView
+    private lateinit var tvHomeProgress: TextView
+    private lateinit var progressLevels: ProgressBar
+    private lateinit var btnPlayContinue: MaterialButton
+    private lateinit var levelGrid: GridLayout
+
     private lateinit var tvLevel: TextView
     private lateinit var tvCoins: TextView
     private lateinit var tvCategory: TextView
@@ -39,6 +59,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adViewContainer: FrameLayout
 
     private var currentLevelIndex = 0
+    private var maxUnlockedLevel = 0
     private var coins = 100
     private lateinit var currentPuzzle: WordPuzzle
 
@@ -54,9 +75,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.parseColor("#1565C0")
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+
         setContentView(R.layout.activity_main)
 
         bindViews()
+        applySafeSystemInsets()
         loadProgress()
 
         MobileAds.initialize(this) {
@@ -66,10 +92,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         setupButtons()
+        setupBackNavigation()
         loadLevel(currentLevelIndex)
     }
 
     private fun bindViews() {
+        layoutHome = findViewById(R.id.layoutHome)
+        layoutGame = findViewById(R.id.layoutGame)
+        homeHeader = findViewById(R.id.homeHeader)
+        gameHeader = findViewById(R.id.gameHeader)
+        tvHomeCoins = findViewById(R.id.tvHomeCoins)
+        tvHomeProgress = findViewById(R.id.tvHomeProgress)
+        progressLevels = findViewById(R.id.progressLevels)
+        btnPlayContinue = findViewById(R.id.btnPlayContinue)
+        levelGrid = findViewById(R.id.levelGrid)
+
         tvLevel = findViewById(R.id.tvLevel)
         tvCoins = findViewById(R.id.tvCoins)
         tvCategory = findViewById(R.id.tvCategory)
@@ -81,9 +118,31 @@ class MainActivity : AppCompatActivity() {
         adViewContainer = findViewById(R.id.adViewContainer)
     }
 
+    private fun applySafeSystemInsets() {
+        val rootView = findViewById<LinearLayout>(R.id.rootLayout)
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val extraTop = dpToPx(10)
+            val bottomPad = dpToPx(12)
+            val sidePad = dpToPx(14)
+
+            homeHeader.setPadding(sidePad, insets.top + extraTop, sidePad, bottomPad)
+            gameHeader.setPadding(sidePad, insets.top + extraTop, sidePad, bottomPad)
+            adViewContainer.setPadding(0, 0, 0, insets.bottom)
+
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
     private fun setupButtons() {
         findViewById<MaterialButton>(R.id.btnHome).setOnClickListener {
-            Toast.makeText(this, "Tebak Kata Nusantara â€¢ Level ${currentLevelIndex + 1} dari ${WordBank.puzzles.size}", Toast.LENGTH_SHORT).show()
+            showHomeScreen()
+        }
+        btnPlayContinue.setOnClickListener {
+            val targetIdx = maxUnlockedLevel.coerceAtMost(WordBank.puzzles.size - 1)
+            showGameScreen(targetIdx)
         }
         findViewById<MaterialButton>(R.id.btnClear).setOnClickListener { clearUnlockedSlots() }
         findViewById<MaterialButton>(R.id.btnShuffle).setOnClickListener { shufflePoolLetters() }
@@ -91,9 +150,114 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnWatchAd).setOnClickListener { showRewardedAd() }
     }
 
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (layoutGame.visibility == View.VISIBLE) {
+                    showHomeScreen()
+                } else {
+                    finish()
+                }
+            }
+        })
+    }
+
+    private fun showHomeScreen() {
+        updateHeaderUI()
+        buildLevelGrid()
+        layoutGame.visibility = View.GONE
+        layoutHome.visibility = View.VISIBLE
+    }
+
+    private fun showGameScreen(levelIndex: Int) {
+        currentLevelIndex = levelIndex
+        loadLevel(currentLevelIndex)
+        layoutHome.visibility = View.GONE
+        layoutGame.visibility = View.VISIBLE
+    }
+
+    private fun buildLevelGrid() {
+        levelGrid.removeAllViews()
+        val totalLevels = WordBank.puzzles.size
+        val completedCount = maxUnlockedLevel.coerceAtMost(totalLevels)
+        val activeLevelNumber = (maxUnlockedLevel + 1).coerceAtMost(totalLevels)
+
+        tvHomeProgress.text = "Progres Selesai: $completedCount / $totalLevels Level"
+        progressLevels.max = totalLevels
+        progressLevels.progress = completedCount
+        btnPlayContinue.text = "LANJUTKAN LEVEL $activeLevelNumber"
+
+        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(32)
+        val marginPx = dpToPx(5)
+        val cellSize = ((screenWidth - (marginPx * 8)) / 4).coerceAtLeast(dpToPx(64))
+
+        for (i in 0 until totalLevels) {
+            val isCompleted = i < maxUnlockedLevel
+            val isCurrent = i == maxUnlockedLevel
+
+            val tileContainer = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = GridLayout.LayoutParams().apply {
+                    width = cellSize
+                    height = cellSize
+                    setMargins(marginPx, marginPx, marginPx, marginPx)
+                }
+                background = when {
+                    isCompleted -> ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_hint)
+                    isCurrent -> ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_answer)
+                    else -> ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_locked)
+                }
+                setOnClickListener {
+                    if (isCompleted || isCurrent) {
+                        showGameScreen(i)
+                    } else {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Selesaikan Level $activeLevelNumber terlebih dahulu!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+
+            val tvNum = TextView(this).apply {
+                text = "${i + 1}"
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(
+                    when {
+                        isCompleted -> Color.WHITE
+                        isCurrent -> Color.parseColor("#4E2A00")
+                        else -> Color.parseColor("#607D8B")
+                    }
+                )
+            }
+            tileContainer.addView(tvNum)
+
+            val statusIcon = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dpToPx(16), dpToPx(16)).apply {
+                    topMargin = dpToPx(2)
+                }
+                when {
+                    isCompleted -> setImageResource(R.drawable.ic_star)
+                    isCurrent -> setImageResource(R.drawable.ic_play)
+                    else -> setImageResource(R.drawable.ic_lock)
+                }
+            }
+            tileContainer.addView(statusIcon)
+
+            levelGrid.addView(tileContainer)
+        }
+    }
+
     private fun loadProgress() {
         val prefs = getSharedPreferences("tebak_kata_prefs", Context.MODE_PRIVATE)
         currentLevelIndex = prefs.getInt("level_index", 0)
+        maxUnlockedLevel = prefs.getInt("max_unlocked_level", currentLevelIndex)
+        if (currentLevelIndex > maxUnlockedLevel) {
+            maxUnlockedLevel = currentLevelIndex
+        }
         coins = prefs.getInt("coins", 100)
         updateHeaderUI()
     }
@@ -101,6 +265,7 @@ class MainActivity : AppCompatActivity() {
     private fun saveProgress() {
         getSharedPreferences("tebak_kata_prefs", Context.MODE_PRIVATE).edit()
             .putInt("level_index", currentLevelIndex)
+            .putInt("max_unlocked_level", maxUnlockedLevel)
             .putInt("coins", coins)
             .apply()
     }
@@ -108,6 +273,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateHeaderUI() {
         tvLevel.text = "LEVEL ${currentLevelIndex + 1}"
         tvCoins.text = "$coins KOIN"
+        tvHomeCoins.text = "$coins KOIN"
     }
 
     private fun loadLevel(index: Int) {
@@ -123,14 +289,24 @@ class MainActivity : AppCompatActivity() {
         buildLetterPool(currentPuzzle.word)
     }
 
+    private fun createEmptySlotDrawable(boxSizePx: Int): GradientDrawable {
+        val radius = (boxSizePx * 0.24f).coerceAtLeast(dpToPx(6).toFloat())
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setColor(Color.parseColor("#FFFBF2"))
+            setStroke(dpToPx(2), Color.parseColor("#D4B483"), dpToPx(5).toFloat(), dpToPx(3).toFloat())
+        }
+    }
+
     private fun buildAnswerSlots(wordLength: Int) {
         answerContainer.removeAllViews()
         answerSlots.clear()
         slotSourcePoolIndex.clear()
 
-        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(36)
-        val marginPx = dpToPx(3)
-        val maxBoxSize = dpToPx(46)
+        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(28)
+        val marginPx = if (wordLength >= 10) dpToPx(2) else dpToPx(4)
+        val maxBoxSize = dpToPx(48)
         val calculatedSize = ((screenWidth - (wordLength * marginPx * 2)) / wordLength)
             .coerceAtMost(maxBoxSize)
             .coerceAtLeast(dpToPx(24))
@@ -142,10 +318,14 @@ class MainActivity : AppCompatActivity() {
                 }
                 gravity = Gravity.CENTER
                 text = ""
-                textSize = if (wordLength > 9) 14f else 18f
+                textSize = when {
+                    wordLength >= 11 -> 14f
+                    wordLength >= 9 -> 16f
+                    else -> 20f
+                }
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#4E2A00"))
-                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_slot_empty)
+                background = createEmptySlotDrawable(calculatedSize)
                 setOnClickListener { onAnswerSlotClicked(i) }
             }
             answerSlots.add(slot)
@@ -160,7 +340,8 @@ class MainActivity : AppCompatActivity() {
         poolButtons.clear()
         poolLetters.clear()
 
-        val totalPoolSize = if (targetWord.length <= 8) 12 else 14
+        val columns = if (targetWord.length > 12) 7 else 6
+        val totalPoolSize = columns * 2
         val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         val letters = targetWord.toMutableList()
         while (letters.size < totalPoolSize) {
@@ -169,9 +350,11 @@ class MainActivity : AppCompatActivity() {
         letters.shuffle()
         poolLetters.addAll(letters)
 
-        val half = totalPoolSize / 2
-        val tileSize = dpToPx(44)
+        val screenWidth = resources.displayMetrics.widthPixels - dpToPx(28)
         val marginPx = dpToPx(4)
+        val tileSize = ((screenWidth - (columns * marginPx * 2)) / columns)
+            .coerceAtMost(dpToPx(56))
+            .coerceAtLeast(dpToPx(42))
 
         for (i in 0 until totalPoolSize) {
             val tile = TextView(this).apply {
@@ -180,14 +363,14 @@ class MainActivity : AppCompatActivity() {
                 }
                 gravity = Gravity.CENTER
                 text = poolLetters[i].toString()
-                textSize = 18f
+                textSize = 21f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#4E2A00"))
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_gold)
                 setOnClickListener { onPoolLetterClicked(i) }
             }
             poolButtons.add(tile)
-            if (i < half) poolRow1.addView(tile) else poolRow2.addView(tile)
+            if (i < columns) poolRow1.addView(tile) else poolRow2.addView(tile)
         }
     }
 
@@ -213,8 +396,9 @@ class MainActivity : AppCompatActivity() {
         val sourceIndex = slotSourcePoolIndex[slotIndex]
         if (sourceIndex == -1) return
 
-        answerSlots[slotIndex].text = ""
-        answerSlots[slotIndex].background = ContextCompat.getDrawable(this, R.drawable.bg_slot_empty)
+        val slotView = answerSlots[slotIndex]
+        slotView.text = ""
+        slotView.background = createEmptySlotDrawable(slotView.layoutParams.width)
         slotSourcePoolIndex[slotIndex] = -1
 
         if (sourceIndex in poolButtons.indices) {
@@ -286,9 +470,13 @@ class MainActivity : AppCompatActivity() {
 
         val guessedWord = answerSlots.joinToString("") { it.text.toString() }
         if (guessedWord.equals(currentPuzzle.word, ignoreCase = true)) {
-            val rewardCoins = 20
+            val isFirstCompletion = currentLevelIndex >= maxUnlockedLevel
+            val rewardCoins = if (isFirstCompletion) 20 else 5
             coins += rewardCoins
             currentLevelIndex++
+            if (currentLevelIndex > maxUnlockedLevel) {
+                maxUnlockedLevel = currentLevelIndex
+            }
             saveProgress()
             updateHeaderUI()
 
@@ -298,6 +486,9 @@ class MainActivity : AppCompatActivity() {
                 .setCancelable(false)
                 .setPositiveButton("Level Berikutnya") { _, _ ->
                     if (currentLevelIndex % 5 == 0) showInterstitialThenNextLevel() else loadLevel(currentLevelIndex)
+                }
+                .setNeutralButton("Menu Home") { _, _ ->
+                    showHomeScreen()
                 }
                 .show()
         } else {
