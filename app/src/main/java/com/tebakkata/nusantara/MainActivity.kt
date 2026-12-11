@@ -3,7 +3,6 @@ package com.tebakkata.nusantara
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
@@ -12,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -82,6 +82,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
+        findViewById<MaterialButton>(R.id.btnHome).setOnClickListener {
+            Toast.makeText(this, "Tebak Kata Nusantara â€¢ Level ${currentLevelIndex + 1} dari ${WordBank.puzzles.size}", Toast.LENGTH_SHORT).show()
+        }
         findViewById<MaterialButton>(R.id.btnClear).setOnClickListener { clearUnlockedSlots() }
         findViewById<MaterialButton>(R.id.btnShuffle).setOnClickListener { shufflePoolLetters() }
         findViewById<MaterialButton>(R.id.btnHint).setOnClickListener { useHint() }
@@ -103,8 +106,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateHeaderUI() {
-        tvLevel.text = "Level ${currentLevelIndex + 1}"
-        tvCoins.text = "Koin: $coins"
+        tvLevel.text = "LEVEL ${currentLevelIndex + 1}"
+        tvCoins.text = "$coins KOIN"
     }
 
     private fun loadLevel(index: Int) {
@@ -113,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         tvCategory.text = "KATEGORI: ${currentPuzzle.category}"
         tvClue.text = currentPuzzle.clue
         tvFeedback.text = "Ketuk huruf di bawah untuk menyusun jawaban"
-        tvFeedback.setTextColor(Color.parseColor("#64748B"))
+        tvFeedback.setTextColor(Color.parseColor("#546E7A"))
 
         lockedSlotIndices.clear()
         buildAnswerSlots(currentPuzzle.word.length)
@@ -127,7 +130,7 @@ class MainActivity : AppCompatActivity() {
 
         val screenWidth = resources.displayMetrics.widthPixels - dpToPx(36)
         val marginPx = dpToPx(3)
-        val maxBoxSize = dpToPx(44)
+        val maxBoxSize = dpToPx(46)
         val calculatedSize = ((screenWidth - (wordLength * marginPx * 2)) / wordLength)
             .coerceAtMost(maxBoxSize)
             .coerceAtLeast(dpToPx(24))
@@ -141,8 +144,8 @@ class MainActivity : AppCompatActivity() {
                 text = ""
                 textSize = if (wordLength > 9) 14f else 18f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#0F172A"))
-                background = createTileBackground(Color.parseColor("#FFFFFF"), Color.parseColor("#94A3B8"))
+                setTextColor(Color.parseColor("#4E2A00"))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_slot_empty)
                 setOnClickListener { onAnswerSlotClicked(i) }
             }
             answerSlots.add(slot)
@@ -179,8 +182,8 @@ class MainActivity : AppCompatActivity() {
                 text = poolLetters[i].toString()
                 textSize = 18f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-                background = createTileBackground(Color.parseColor("#1976D2"), Color.parseColor("#0D47A1"))
+                setTextColor(Color.parseColor("#4E2A00"))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_tile_gold)
                 setOnClickListener { onPoolLetterClicked(i) }
             }
             poolButtons.add(tile)
@@ -196,7 +199,7 @@ class MainActivity : AppCompatActivity() {
         if (emptySlotIndex == -1) return
 
         answerSlots[emptySlotIndex].text = poolLetters[poolIndex].toString()
-        answerSlots[emptySlotIndex].background = createTileBackground(Color.parseColor("#E3F2FD"), Color.parseColor("#1565C0"))
+        answerSlots[emptySlotIndex].background = ContextCompat.getDrawable(this, R.drawable.bg_tile_answer)
         slotSourcePoolIndex[emptySlotIndex] = poolIndex
 
         poolBtn.isEnabled = false
@@ -211,15 +214,15 @@ class MainActivity : AppCompatActivity() {
         if (sourceIndex == -1) return
 
         answerSlots[slotIndex].text = ""
-        answerSlots[slotIndex].background = createTileBackground(Color.parseColor("#FFFFFF"), Color.parseColor("#94A3B8"))
+        answerSlots[slotIndex].background = ContextCompat.getDrawable(this, R.drawable.bg_slot_empty)
         slotSourcePoolIndex[slotIndex] = -1
 
         if (sourceIndex in poolButtons.indices) {
             poolButtons[sourceIndex].isEnabled = true
             poolButtons[sourceIndex].alpha = 1.0f
         }
-        tvFeedback.text = "Susun huruf di bawah menjadi jawaban yang tepat"
-        tvFeedback.setTextColor(Color.parseColor("#64748B"))
+        tvFeedback.text = "Ketuk huruf di bawah untuk menyusun jawaban"
+        tvFeedback.setTextColor(Color.parseColor("#546E7A"))
     }
 
     private fun clearUnlockedSlots() {
@@ -267,8 +270,8 @@ class MainActivity : AppCompatActivity() {
 
             lockedSlotIndices.add(candidateSlot)
             answerSlots[candidateSlot].text = neededChar.toString()
-            answerSlots[candidateSlot].setTextColor(Color.parseColor("#1B5E20"))
-            answerSlots[candidateSlot].background = createTileBackground(Color.parseColor("#C8E6C9"), Color.parseColor("#2E7D32"))
+            answerSlots[candidateSlot].setTextColor(Color.WHITE)
+            answerSlots[candidateSlot].background = ContextCompat.getDrawable(this, R.drawable.bg_tile_hint)
             slotSourcePoolIndex[candidateSlot] = matchingPoolIdx
 
             poolButtons[matchingPoolIdx].isEnabled = false
@@ -299,16 +302,7 @@ class MainActivity : AppCompatActivity() {
                 .show()
         } else {
             tvFeedback.text = "Belum tepat, ketuk kotak jawaban untuk memperbaiki!"
-            tvFeedback.setTextColor(Color.parseColor("#DC2626"))
-        }
-    }
-
-    private fun createTileBackground(fillColor: Int, strokeColor: Int): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dpToPx(8).toFloat()
-            setColor(fillColor)
-            setStroke(dpToPx(2), strokeColor)
+            tvFeedback.setTextColor(Color.parseColor("#D32F2F"))
         }
     }
 
